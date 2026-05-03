@@ -44,6 +44,7 @@
     <string name="article_view_mark_as_unread">Mark as unread</string>
     <string name="article_view_star">Star</string>
     <string name="article_view_unstar">Remove star</string>
+    <string name="article_view_defer">Defer</string>
     <string name="refresh_manually_only">Manually only</string>
     <string name="refresh_minutes">Every %1$d minutes</string>
     <plurals name="refresh_hours">

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardDoubleArrowDown
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
@@ -162,6 +163,20 @@ fun ArticleRow(
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            if (article.deferCount > 0) {
+                                Text(
+                                    text = article.deferCount.toString(),
+                                    color = feedNameColor,
+                                    maxLines = 1,
+                                )
+                                Icon(
+                                    Icons.Rounded.KeyboardDoubleArrowDown,
+                                    contentDescription = null,
+                                    tint = feedNameColor,
+                                    modifier = Modifier
+                                        .width(12.dp.relative(options.fontScale))
+                                )
+                            }
                             if (article.starred) {
                                 Icon(
                                     Icons.Rounded.Star,

@@ -323,6 +323,10 @@ data class Account(
         return Result.success(Unit)
     }
 
+    suspend fun defer(articleID: String) = withIOContext {
+        articleRecords.incrementDefer(articleID = articleID)
+    }
+
     suspend fun addSavedSearch(articleID: String, savedSearchID: String): Result<Unit> {
         return delegate.addSavedSearch(articleID, savedSearchID)
     }

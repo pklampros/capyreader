@@ -640,6 +640,7 @@ fun ArticleScreen(
                         },
                         onToggleRead = viewModel::toggleArticleRead,
                         onToggleStar = viewModel::toggleArticleStar,
+                        onDefer = viewModel::deferArticle,
                         canSaveExternally = canSaveExternally,
                         onDeletePage = {
                             clearArticle()

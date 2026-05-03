@@ -54,6 +54,7 @@ fun ArticleView(
     onBackPressed: () -> Unit,
     onToggleRead: () -> Unit,
     onToggleStar: () -> Unit,
+    onDefer: () -> Unit,
     canSaveExternally: Boolean = false,
     onDeletePage: () -> Unit = {},
     onScrollToArticle: (index: Int) -> Unit,
@@ -79,36 +80,34 @@ fun ArticleView(
         }
     }
 
-    val index = remember(
-        article.id,
-        articles.itemCount,
-    ) {
-        articles.itemSnapshotList.indexOfFirst { it?.id == article.id }
+    // Stable snapshot of article IDs captured once when entering the detail
+    // view. Navigation uses this so the order doesn't shift mid-reading when
+    // a defer causes the live paging list to re-sort.
+    val articleIds = remember {
+        articles.itemSnapshotList.items.mapNotNull { it?.id }
     }
 
-    val previousIndex = index - 1
-    val nextIndex = index + 1
+    val snapshotIndex = articleIds.indexOf(article.id)
+    val previousIndex = snapshotIndex - 1
+    val nextIndex = snapshotIndex + 1
 
-    val hasPrevious = previousIndex > -1 && articles[index - 1] != null
-    val hasNext = nextIndex < articles.itemCount && articles[index + 1] != null
+    val hasPrevious = snapshotIndex > 0
+    val hasNext = snapshotIndex >= 0 && nextIndex < articleIds.size
 
-    val previousArticleId = if (hasPrevious) articles[previousIndex]?.id else null
-    val nextArticleId = if (hasNext) articles[nextIndex]?.id else null
+    val previousArticleId = if (hasPrevious) articleIds[previousIndex] else null
+    val nextArticleId = if (hasNext) articleIds[nextIndex] else null
+
+    // Live index for scrolling the background list to the current position.
+    val liveIndex = articles.itemSnapshotList.indexOfFirst { it?.id == article.id }
 
     fun selectPrevious() {
-        if (previousIndex < 0) return
-
-        articles[previousIndex]?.let {
-            onSelectArticle(it.id)
-        }
+        if (!hasPrevious) return
+        onSelectArticle(articleIds[previousIndex])
     }
 
     fun selectNext() {
-        if (nextIndex >= articles.itemCount) return
-
-        articles[nextIndex]?.let {
-            onSelectArticle(it.id)
-        }
+        if (!hasNext) return
+        onSelectArticle(articleIds[nextIndex])
     }
 
     val onSwipe = { swipe: ArticleVerticalSwipe ->
@@ -197,6 +196,10 @@ fun ArticleView(
                 onToggleExtractContent = onToggleFullContent,
                 onToggleRead = onToggleRead,
                 onToggleStar = onToggleStar,
+                onDefer = {
+                    onDefer()
+                    selectNext()
+                },
                 onSelectNext = { selectNext() },
             )
 
@@ -210,9 +213,9 @@ fun ArticleView(
         }
     }
 
-    LaunchedEffect(index) {
-        if (index > -1) {
-            onScrollToArticle(index)
+    LaunchedEffect(liveIndex) {
+        if (liveIndex > -1) {
+            onScrollToArticle(liveIndex)
         }
     }
 

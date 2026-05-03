@@ -221,6 +221,10 @@ class ArticleRecords(
         )
     }
 
+    fun incrementDefer(articleID: String) {
+        database.articlesQueries.incrementDefer(articleID = articleID)
+    }
+
     fun countAll(status: ArticleStatus): Flow<Map<String, Long>> {
         val (read, starred) = status.forCounts
 

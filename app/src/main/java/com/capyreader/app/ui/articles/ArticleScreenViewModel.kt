@@ -83,6 +83,8 @@ class ArticleScreenViewModel(
     val refreshAllState: Flow<AngleRefreshState>
         get() = _refreshAllState
 
+    private val _readStateOverrides = mutableMapOf<String, Boolean>()
+
     var refreshingAll by mutableStateOf(false)
         private set
 
@@ -549,10 +551,15 @@ class ArticleScreenViewModel(
 
         viewModelScope.launchIO {
             val article = buildArticle(articleID) ?: return@launchIO
-            _article = article
 
-            launchIO {
-                markRead(articleID)
+            val readOverride = _readStateOverrides[articleID]
+            if (readOverride != null) {
+                _article = article.copy(read = readOverride)
+            } else {
+                _article = article
+                launchIO {
+                    markRead(articleID)
+                }
             }
 
             launchUI {
@@ -569,6 +576,9 @@ class ArticleScreenViewModel(
 
     fun toggleArticleRead() {
         _article?.let { article ->
+            val newRead = !article.read
+            _readStateOverrides[article.id] = newRead
+
             viewModelScope.launch {
                 if (article.read) {
                     markUnread(article.id)
@@ -577,7 +587,21 @@ class ArticleScreenViewModel(
                 }
             }
 
-            _article = article.copy(read = !article.read)
+            _article = article.copy(read = newRead)
+        }
+    }
+
+    fun deferArticle() {
+        _article?.let { article ->
+            _readStateOverrides[article.id] = false
+            _article = article.copy(
+                deferCount = article.deferCount + 1,
+                read = false,
+            )
+            viewModelScope.launchIO {
+                account.defer(article.id)
+                markUnread(article.id)
+            }
         }
     }
 
@@ -601,6 +625,7 @@ class ArticleScreenViewModel(
 
     fun clearArticle() {
         _article = null
+        _readStateOverrides.clear()
     }
 
     fun startSearch() {

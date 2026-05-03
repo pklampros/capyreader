@@ -14,7 +14,8 @@ SELECT
   feeds.open_articles_in_browser,
   article_statuses.updated_at,
   article_statuses.starred,
-  article_statuses.read
+  article_statuses.read,
+  article_statuses.defer_count
 FROM articles
 JOIN feeds ON articles.feed_id = feeds.id
 JOIN article_statuses ON articles.id = article_statuses.article_id
@@ -24,7 +25,7 @@ AND ((article_statuses.read = :read AND article_statuses.last_read_at IS NULL OR
 AND ((article_statuses.starred = :starred AND article_statuses.last_unstarred_at IS NULL OR article_statuses.last_unstarred_at >= :lastUnstarredAt) OR :starred IS NULL)
 AND (articles.published_at >= :publishedSince OR :publishedSince IS NULL)
 AND (:query IS NULL OR articles.title LIKE '%' || :query || '%' OR articles.summary LIKE '%' || :query || '%')
-ORDER BY articles.published_at DESC, articles.id DESC
+ORDER BY article_statuses.defer_count ASC, articles.published_at DESC, articles.id DESC
 LIMIT :limit OFFSET :offset;
 
 allOldestFirst:
@@ -43,7 +44,8 @@ SELECT
   feeds.open_articles_in_browser,
   article_statuses.updated_at,
   article_statuses.starred,
-  article_statuses.read
+  article_statuses.read,
+  article_statuses.defer_count
 FROM articles
 JOIN feeds ON articles.feed_id = feeds.id
 JOIN article_statuses ON articles.id = article_statuses.article_id
@@ -53,7 +55,7 @@ AND ((article_statuses.read = :read AND article_statuses.last_read_at IS NULL OR
 AND ((article_statuses.starred = :starred AND article_statuses.last_unstarred_at IS NULL OR article_statuses.last_unstarred_at >= :lastUnstarredAt) OR :starred IS NULL)
 AND (articles.published_at >= :publishedSince OR :publishedSince IS NULL)
 AND (:query IS NULL OR articles.title LIKE '%' || :query || '%' OR articles.summary LIKE '%' || :query || '%')
-ORDER BY articles.published_at ASC, articles.id ASC
+ORDER BY article_statuses.defer_count ASC, articles.published_at ASC, articles.id ASC
 LIMIT :limit OFFSET :offset;
 
 countAll:
